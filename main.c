@@ -17,16 +17,17 @@ typedef struct {
 } Acervo;
 
 void inicializarAcervo(Acervo *acervo, int capacidade);
+int expandirAcervo(Acervo *acervo, int capacidade);
 void cadastrarLivro(Acervo *acervo);
 void listarLivros(Livro *l, int qtd);
 void imprimeDadosLivro(Livro *livro, int pos);
 int buscarLivro(Acervo *a, int id);
-void editarLivro(Acervo *a);
-void removerLivro(Acervo *a, int id);
-void menu();
+void editarLivro(Acervo *a, int pos);
+void removerLivro(Acervo *a, int pos);
+void menu(Acervo *a, int capacidade);
 
 void inicializarAcervo(Acervo *acervo, int capacidade) {
-    acervo->livros = (Livro*)malloc(capacidade * sizeof(Livro));
+    acervo->livros = (Livro *)malloc(capacidade * sizeof(Livro));
 
     if (acervo->livros == NULL) {
         printf("Erro ao alocar memoria para os livros.\n");
@@ -37,26 +38,53 @@ void inicializarAcervo(Acervo *acervo, int capacidade) {
     acervo->proximo_id = 1;
 }
 
+int expandirAcervo(Acervo *acervo, int capacidade) {
+    capacidade *= 2;
+    Acervo *aux = realloc(acervo, capacidade * sizeof(Acervo));
+
+    if (aux == NULL) {
+        printf("Falha em alocar memória para expansão do acervo.\n");
+        free(acervo);
+        return -1;
+    }
+
+    acervo = aux;
+
+    printf("Expansão do acervo realizada com sucesso.\n");
+    printf("Agora o acervo tem capacidade para %d livros.\n", capacidade);
+
+    return capacidade;
+}
+
 void cadastrarLivro(Acervo *acervo) {
     Livro novo_livro;
     novo_livro.id = acervo->proximo_id;
     acervo->proximo_id++;
 
     printf("Digite o titulo do livro: ");
+    getchar(); // Limpar o buffer do teclado
     fgets(novo_livro.titulo, sizeof(novo_livro.titulo), stdin);
 
     printf("Digite o autor do livro: ");
+    getchar(); // Limpar o buffer do teclado
     fgets(novo_livro.autor, sizeof(novo_livro.autor), stdin);
 
     printf("Digite o valor do livro: ");
-    scanf("%f", &novo_livro.valor);
     getchar(); // Limpar o buffer do teclado
+    scanf("%f", &novo_livro.valor);
 
     acervo->livros[acervo->qtd] = novo_livro;
     acervo->qtd++;
+
+    printf("Livro %s cadastrado com sucesso!\n", acervo->livros[acervo->qtd].titulo);
 }
 
 void listarLivros(Livro *l, int qtd) {
+    if (qtd <= 0) {
+        printf("O acervo está vazio\n");
+        return;
+    }
+
     int i;
 
     for (i = 0; i < qtd; i++) {
@@ -91,21 +119,7 @@ int buscarLivro(Acervo *a, int id) {
     return -1;
 }
 
-void editarLivro(Acervo *a) {
-    int id;
-    int pos;
-
-    printf("Informe o id do livro que deseja editar:\n");
-    scanf("%d", &id);
-
-    pos = buscarLivro(a, id);
-    printf("Pos: %d\n", pos);
-
-    if (pos < 0) {
-        printf("Livro nao encontrado!\n");
-        return;
-    }
-
+void editarLivro(Acervo *a, int pos) {
     Livro *l = &a->livros[pos];
 
     int opc;
@@ -118,96 +132,134 @@ void editarLivro(Acervo *a) {
     scanf("%d", &opc);
 
     switch (opc) {
-        case 1:
-            printf("Informe o novo título:\n");
-            fgets(l->titulo, sizeof(l->titulo), stdin);
-            getchar();
-            printf("Título atualizado: %s\n", l->titulo);
-            break;
-        case 2:
-            printf("Informe o novo nome do autor:\n");
-            fgets(l->autor, sizeof(l->autor), stdin);
-            getchar();
-            printf("Autor atualizado: %s\n", l->autor);
-            break;
-        case 3:
-            printf("Informe o novo valor:\n");
-            scanf("%f", &l->valor);
-            printf("Valor atualizado: %.2f\n", l->valor);
-            break;
-        default:
-            printf("Opção incorreta! Tente novamente.\n");
+    case 1:
+        printf("Informe o novo título:\n");
+        fgets(l->titulo, sizeof(l->titulo), stdin);
+        getchar();
+        printf("Título atualizado: %s\n", l->titulo);
+        break;
+    case 2:
+        printf("Informe o novo nome do autor:\n");
+        fgets(l->autor, sizeof(l->autor), stdin);
+        getchar();
+        printf("Autor atualizado: %s\n", l->autor);
+        break;
+    case 3:
+        printf("Informe o novo valor:\n");
+        scanf("%f", &l->valor);
+        printf("Valor atualizado: %.2f\n", l->valor);
+        break;
+    default:
+        printf("Opção incorreta! Tente novamente.\n");
     }
 }
 
-void removerLivro(Acervo *a, int id) {
+void removerLivro(Acervo *a, int pos) {
     Livro *livros = a->livros;
     int i = 0, j;
 
-    while (livros[i].id != id && i < a->qtd) {
-        i++;
-    }
-
-    if (i == a->qtd) {
-        printf("Livro nao encontrado!\n");
-        return;
-    }
-
-    for (j = i + 1; j < a->qtd; j++) {
-        livros[j-1] = livros[j];
+    for (j = pos + 1; j < a->qtd; j++) {
+        livros[j - 1] = livros[j];
     }
 
     a->qtd--;
 }
 
+void menu(Acervo *a, int capacidade) {
+    int opc;
+
+    do {
+        printf("Qual operação deseja executar:\n");
+        printf("1 - Cadastrar um livro no acervo.\n");
+        printf("2 - Listar os livros.\n");
+        printf("3 - Buscar um livro.\n");
+        printf("4 - Editar um livro.\n");
+        printf("5 - Remover um livro.\n");
+        printf("0 - Sair.\n");
+        printf("Opção: ");
+        scanf("%d", &opc);
+        printf("\n");
+
+        switch (opc) {
+        case 1: {
+            if (a->qtd == capacidade) {
+                capacidade = expandirAcervo(a, capacidade);
+            }
+            cadastrarLivro(a);
+            printf("\n");
+            break;
+        }
+        case 2: {
+            listarLivros(a->livros, a->qtd);
+            printf("\n");
+            break;
+        }
+        case 3: {
+            int pos;
+            int id;
+            printf("Digite o ID do livro que deseja buscar: ");
+            scanf("%d", &id);
+            pos = buscarLivro(a, id);
+            if (pos < 0) {
+                printf("Livro não encontrado!\n");
+                break;
+            }
+            printf("Livro encontrado!\n");
+            imprimeDadosLivro(a->livros, pos);
+            printf("\n");
+            break;
+        }
+        case 4: {
+            int pos;
+            int id;
+            printf("Digite o ID do livro que deseja editar: ");
+            scanf("%d", &id);
+            pos = buscarLivro(a, id);
+            if (pos < 0) {
+                printf("Livro não encontrado!\n");
+                break;
+            }
+            printf("Livro encontrado!\n");
+            editarLivro(a, pos);
+            printf("\n");
+            break;
+        }
+        case 5: {
+            int pos;
+            int id;
+            printf("Digite o ID do livro que deseja remover: ");
+            scanf("%d", &id);
+            pos = buscarLivro(a, id);
+            if (pos < 0) {
+                printf("Livro não encontrado!\n");
+                break;
+            }
+            printf("Livro encontrado!\n");
+            printf("\n");
+            break;
+        }
+        case 0: {
+            printf("Saindo...\n");
+            break;
+        }
+        default:
+            printf("Opção inválida!\n");
+            printf("\n");
+        }
+    } while (opc != 0);
+}
+
 int main() {
-    int capacidade, i;
-    int id;
-    int opc = 1;
+    int capacidade = 10;
 
-    printf("Digite a capacidade do acervo: ");
-    scanf("%d", &capacidade);
-
-    Acervo *a = (Acervo*)malloc(sizeof(Acervo));
+    Acervo *a = (Acervo *)malloc(sizeof(Acervo));
+    inicializarAcervo(a, capacidade);
     if (a == NULL) {
         printf("Erro ao alocar memoria para o acervo.\n");
         return 1;
     }
 
-    inicializarAcervo(a, capacidade);
-
-    while (opc != 0 && a->qtd < capacidade) {
-        printf("Digite 1 para cadastrar um livro ou 0 para sair: ");
-        scanf("%d", &opc);
-        getchar(); // Limpar o buffer do teclado
-
-        if (opc == 1) {
-            cadastrarLivro(a);
-        }
-        printf("\n");
-    }
-
-    listarLivros(a->livros, a->qtd);
-
-    printf("Digite o ID do livro que deseja buscar: ");
-    scanf("%d", &id);
-    int result = buscarLivro(a, id);
-    if (result < 0) {
-        printf("Livro nao encontrado!\n");
-    }
-    printf("Livro encontrado!\n");
-    imprimeDadosLivro(a->livros, result);
-
-    printf("Quantidade de livros cadastrados: %d\n", a->qtd);
-
-    printf("Digite o ID do livro que deseja remover: ");
-    scanf("%d", &id);
-    removerLivro(a, id);
-
-    listarLivros(a->livros, a->qtd);
-    printf("\n");
-
-    editarLivro(a);
+    menu(a, capacidade);
 
     free(a->livros);
     free(a);
