@@ -7,6 +7,12 @@
  *
  *
  * Modo de executar:
+ * gcc -Wall -Wextra -Wpedantic -std=c11 \
+ * main.c acervo.c entrada.c arquivo.c \
+ * -o acervo
+ * e em seguida ./acervo
+ *
+ * OU
  * rode make e em seguida ./acervo
  *
  * OU
