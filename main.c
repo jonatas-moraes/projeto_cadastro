@@ -2,56 +2,114 @@
 #include <stdlib.h>
 
 typedef struct {
-    char nome[50], autor[50];
     int id;
+    // int ano;
+    // int paginas;
+    char titulo[100];
+    char autor[80];
     float valor;
 } Livro;
 
-void imprimirLivros(Livro *l, int qtd) {
+typedef struct {
+    int qtd;
+    int proximo_id;
+    Livro *livros;
+} Acervo;
+
+void inicializarAcervo(Acervo *acervo, int capacidade) {
+    acervo->qtd = 0;
+    acervo->proximo_id = 1;
+    acervo->livros = (Livro*)malloc(capacidade * sizeof(Livro));
+}
+
+void cadastrarLivro(Acervo *acervo) {
+    Livro novo_livro;
+    novo_livro.id = acervo->proximo_id;
+    acervo->proximo_id++;
+
+    printf("Digite o titulo do livro: ");
+    fgets(novo_livro.titulo, sizeof(novo_livro.titulo), stdin);
+
+    printf("Digite o autor do livro: ");
+    fgets(novo_livro.autor, sizeof(novo_livro.autor), stdin);
+
+    printf("Digite o valor do livro: ");
+    scanf("%f", &novo_livro.valor);
+    getchar(); // Limpar o buffer do teclado
+
+    acervo->livros[acervo->qtd] = novo_livro;
+    acervo->qtd++;
+}
+
+void listarLivros(Livro *l, int qtd) {
     int i;
 
     for (i = 0; i < qtd; i++) {
         printf("\nLivro %d:\n", i + 1);
-        printf("Nome: %s", l[i].nome);
+        printf("Nome: %s", l[i].titulo);
         printf("Autor: %s", l[i].autor);
         printf("ID: %d\n", l[i].id);
         printf("Valor: %.2f\n", l[i].valor);
     }
 }
 
-Livro cadastrarLivro(){
-    Livro l;
-    int tam_str = 50;
+// TODO: Implementar a função buscar livro
 
-    printf("Digite o nome do livro: ");
-    fgets(l.nome, tam_str, stdin);
+// TODO: Implementar a função editar livro
 
-    printf("Digite o autor do livro: ");
-    fgets(l.autor, tam_str, stdin);
+void removerLivro(Acervo *a, int id) {
+    Livro *livros = a->livros;
+    int i = 0, j;
 
-    printf("Digite o ID do livro: ");
-    scanf("%d", &l.id);
+    while (livros[i].id != id && i < a->qtd) {
+        i++;
+    }
 
-    printf("Digite o valor do livro: ");
-    scanf("%f", &l.valor);
+    if (i == a->qtd) {
+        printf("Livro nao encontrado!\n");
+        return;
+    }
 
-    return l;
+    for (j = i + 1; j < a->qtd; j++) {
+        livros[j-1] = livros[j];
+    }
+
+    a->qtd--;
 }
 
 int main() {
-    int qtd = 3, i;
-    Livro *livros = (Livro*)malloc(qtd * sizeof(Livro));
+    int capacidade, i;
+    int opc = 1;
 
-    for (i = 0; i < qtd; i++) {
-        livros[i] = cadastrarLivro();
+    printf("Digite a capacidade do acervo: ");
+    scanf("%d", &capacidade);
 
-        getchar();
-        printf("\n");
+    Acervo *a = (Acervo*)malloc(sizeof(Acervo));
+    inicializarAcervo(a, capacidade);
+
+    while (opc != 0 && a->qtd < capacidade) {
+        printf("Digite 1 para cadastrar um livro ou 0 para sair: ");
+        scanf("%d", &opc);
+        getchar(); // Limpar o buffer do teclado
+
+        if (opc == 1) {
+            cadastrarLivro(a);
+        }
     }
 
-    imprimirLivros(livros, qtd);
+    listarLivros(a->livros, a->qtd);
 
-    free(livros);
+    printf("Quantidade de livros cadastrados: %d\n", a->qtd);
+
+    int id;
+    printf("Digite o ID do livro que deseja remover: ");
+    scanf("%d", &id);
+    removerLivro(a, id);
+
+    listarLivros(a->livros, a->qtd);
+
+    free(a->livros);
+    free(a);
 
     return 0;
 }
