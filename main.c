@@ -29,6 +29,8 @@ void imprimeDadosLivro(Livro livro);
 int buscarLivro(Acervo *a, int id);
 void editarLivro(Acervo *a, int pos);
 void removerLivro(Acervo *a, int pos);
+int salvarAcervoCSV(Acervo *acervo);
+int carregarAcervoCSV(Acervo *acervo);
 void menu(Acervo *a);
 
 void lerTexto(const char *mensagem, char *destino, size_t tamanho) {
@@ -207,6 +209,23 @@ void removerLivro(Acervo *a, int pos) {
     a->qtd--;
 }
 
+int salvarAcervoCSV(Acervo *a){
+    FILE *arquivo = fopen("arquivo/acervo.csv", "w");
+    if (arquivo == NULL) {
+        perror("Falha ao abrir arquivo.");
+        return 1;
+    }
+
+    fprintf(arquivo, "id,titulo,autor,valor\n");
+
+    int i;
+    for (i = 0; i < a->qtd; i++) {
+        fprintf(arquivo, "%d,%s,%s,%.2f\n", a->livros[i].id, a->livros[i].titulo, a->livros[i].autor, a->livros[i].valor);
+    }
+
+    return 0;
+}
+
 void menu(Acervo *a) {
     int opc;
 
@@ -288,6 +307,10 @@ void menu(Acervo *a) {
         }
         case 0: {
             printf("Saindo...\n");
+            int sav = salvarAcervoCSV(a);
+            if (!sav) {
+                printf("Dados salvos com sucesso.\n");
+            }
             break;
         }
         default:
