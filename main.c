@@ -18,15 +18,68 @@ typedef struct {
     Livro *livros;
 } Acervo;
 
+void lerTexto(const char *mensagem, char *destino, size_t tamanho);
+int lerInteiro(const char *mensagem);
+float lerFloat(const char *mensagem);
 void inicializarAcervo(Acervo *acervo);
 int expandirAcervo(Acervo *a);
 void cadastrarLivro(Acervo *acervo);
 void listarLivros(Livro *l, int qtd);
-void imprimeDadosLivro(Livro *livro, int pos);
+void imprimeDadosLivro(Livro livro);
 int buscarLivro(Acervo *a, int id);
 void editarLivro(Acervo *a, int pos);
 void removerLivro(Acervo *a, int pos);
 void menu(Acervo *a);
+
+void lerTexto(const char *mensagem, char *destino, size_t tamanho) {
+    printf("%s", mensagem);
+
+    if (fgets(destino, tamanho, stdin) != NULL) {
+        destino[strcspn(destino, "\n")] = '\0';
+    }
+}
+
+int lerInteiro(const char *mensagem) {
+    char entrada[100];
+    char *fim;
+    long valor;
+
+    printf("%s", mensagem);
+
+    if (fgets(entrada, sizeof(entrada), stdin) == NULL) {
+        return 0;
+    }
+
+    valor = strtol(entrada, &fim, 10);
+
+    if (fim == entrada || *fim != '\n' && *fim != '\0') {
+        printf("Entrada inválida!\n");
+        return 0;
+    }
+
+    return (int)valor;
+}
+
+float lerFloat(const char *mensagem) {
+    char entrada[100];
+    char *fim;
+    float valor;
+
+    printf("%s", mensagem);
+
+    if (fgets(entrada, sizeof(entrada), stdin) == NULL) {
+        return 0.0f;
+    }
+
+    valor = strtof(entrada, &fim);
+
+    if (fim == entrada || (*fim != '\n' && *fim != '\0')) {
+        printf("Entrada inválida!\n");
+        return 0.0f;
+    }
+
+    return valor;
+}
 
 void inicializarAcervo(Acervo *acervo) {
     acervo->capacidade = 10;
@@ -43,7 +96,7 @@ void inicializarAcervo(Acervo *acervo) {
 
 int expandirAcervo(Acervo *a) {
     int cap = a->capacidade * 2;
-    Livro *aux = realloc(a->livros, a->capacidade * sizeof(Livro));
+    Livro *aux = realloc(a->livros, cap * sizeof(Livro));
 
     if (aux == NULL) {
         printf("Falha em alocar memória para expansão do acervo.\n");
@@ -63,16 +116,11 @@ void cadastrarLivro(Acervo *acervo) {
     Livro novo_livro;
     novo_livro.id = acervo->proximo_id;
 
-    printf("Digite o titulo do livro: ");
-    fgets(novo_livro.titulo, sizeof(novo_livro.titulo), stdin);
-    novo_livro.titulo[strcspn(novo_livro.titulo, "\n")] = '\0';
+    lerTexto("Digite o titulo do livro: ", novo_livro.titulo, sizeof(novo_livro.titulo));
 
-    printf("Digite o autor do livro: ");
-    fgets(novo_livro.autor, sizeof(novo_livro.autor), stdin);
-    novo_livro.autor[strcspn(novo_livro.autor, "\n")] = '\0';
+    lerTexto("Digite o autor do livro: ", novo_livro.autor, sizeof(novo_livro.autor));
 
-    printf("Digite o valor do livro: ");
-    scanf(" %f", &novo_livro.valor);
+    novo_livro.valor = lerFloat("Digite o valor do livro: ");
 
     acervo->livros[acervo->qtd] = novo_livro;
 
@@ -93,20 +141,16 @@ void listarLivros(Livro *l, int qtd) {
 
     for (i = 0; i < qtd; i++) {
         printf("\nLivro %d:\n", i + 1);
-        // imprimeDadosLivro(&l[i], i);
-        printf("Nome: %s", l[i].titulo);
-        printf("Autor: %s", l[i].autor);
-        printf("ID: %d\n", l[i].id);
-        printf("Valor: %.2f\n", l[i].valor);
+        imprimeDadosLivro(l[i]);
     }
     printf("\n");
 }
 
-void imprimeDadosLivro(Livro *livro, int pos) {
-    printf("Nome: %s", livro[pos].titulo);
-    printf("Autor: %s", livro[pos].autor);
-    printf("ID: %d\n", livro[pos].id);
-    printf("Valor: %.2f\n", livro[pos].valor);
+void imprimeDadosLivro(Livro livro) {
+    printf("Nome: %s\n", livro.titulo);
+    printf("Autor: %s\n", livro.autor);
+    printf("ID: %d\n", livro.id);
+    printf("Valor: %.2f\n", livro.valor);
 }
 
 int buscarLivro(Acervo *a, int id) {
@@ -132,25 +176,19 @@ void editarLivro(Acervo *a, int pos) {
     printf("1 - Título\n");
     printf("2 - Autor\n");
     printf("3 - Valor\n");
-    printf("Opção: ");
-    scanf(" %d", &opc);
+    opc = lerInteiro("Opção: ");
 
     switch (opc) {
     case 1:
-        printf("Informe o novo título:\n");
-        fgets(l->titulo, sizeof(l->titulo), stdin);
-        l->titulo[strcspn(l->titulo, "\n")] = '\0';
+        lerTexto("Informe o novo título:", l->titulo, sizeof(l->titulo));
         printf("Título atualizado: %s\n", l->titulo);
         break;
     case 2:
-        printf("Informe o novo nome do autor:\n");
-        fgets(l->autor, sizeof(l->autor), stdin);
-        l->autor[strcspn(l->autor, "\n")] = '\0';
+        lerTexto("Informe o novo nome do autor:", l->autor, sizeof(l->autor));
         printf("Autor atualizado: %s\n", l->autor);
         break;
     case 3:
-        printf("Informe o novo valor:\n");
-        scanf(" %f", &l->valor);
+        l->valor = lerFloat("Informe o novo valor: \n");
         printf("Valor atualizado: %.2f\n", l->valor);
         break;
     default:
@@ -160,10 +198,10 @@ void editarLivro(Acervo *a, int pos) {
 
 void removerLivro(Acervo *a, int pos) {
     Livro *livros = a->livros;
-    int i = 0, j;
+    int i;
 
-    for (j = pos + 1; j < a->qtd; j++) {
-        livros[j - 1] = livros[j];
+    for (i = pos + 1; i < a->qtd; i++) {
+        livros[i - 1] = livros[i];
     }
 
     a->qtd--;
@@ -180,20 +218,20 @@ void menu(Acervo *a) {
         printf("4 - Editar um livro.\n");
         printf("5 - Remover um livro.\n");
         printf("0 - Sair.\n");
-        printf("Opção: ");
-        scanf(" %d", &opc);
+        opc = lerInteiro("Opção: ");
         printf("\n");
 
         switch (opc) {
         case 1: {
-            int result;
+            int result = 0;
             if (a->qtd == a->capacidade) {
                 result = expandirAcervo(a);
+                printf("\n");
             }
             if (!result) {
                 cadastrarLivro(a);
             } else {
-                printf("Saindo...\n");
+                printf("Cadastro não realizado.\n");
                 break;
             }
             printf("\n");
@@ -207,8 +245,7 @@ void menu(Acervo *a) {
         case 3: {
             int pos;
             int id;
-            printf("Digite o ID do livro que deseja buscar: ");
-            scanf(" %d", &id);
+            id = lerInteiro("Digite o ID do livro que deseja buscar: ");
             pos = buscarLivro(a, id);
             if (pos < 0) {
                 printf("Livro não encontrado!\n");
@@ -216,21 +253,21 @@ void menu(Acervo *a) {
                 break;
             }
             printf("Livro encontrado!\n");
-            imprimeDadosLivro(a->livros, pos);
+            imprimeDadosLivro(a->livros[pos]);
             printf("\n");
             break;
         }
         case 4: {
             int pos;
             int id;
-            printf("Digite o ID do livro que deseja editar: ");
-            scanf(" %d", &id);
+            id = lerInteiro("Digite o ID do livro que deseja editar: ");
             pos = buscarLivro(a, id);
             if (pos < 0) {
                 printf("Livro não encontrado!\n");
                 break;
             }
             printf("Livro encontrado!\n");
+            imprimeDadosLivro(a->livros[pos]);
             editarLivro(a, pos);
             printf("\n");
             break;
@@ -238,8 +275,7 @@ void menu(Acervo *a) {
         case 5: {
             int pos;
             int id;
-            printf("Digite o ID do livro que deseja remover: ");
-            scanf(" %d", &id);
+            id = lerInteiro("Digite o ID do livro que deseja remover: ");
             pos = buscarLivro(a, id);
             if (pos < 0) {
                 printf("Livro não encontrado!\n");
