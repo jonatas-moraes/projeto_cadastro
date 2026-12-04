@@ -17,9 +17,15 @@ typedef struct {
 } Acervo;
 
 void inicializarAcervo(Acervo *acervo, int capacidade) {
+    acervo->livros = (Livro*)malloc(capacidade * sizeof(Livro));
+
+    if (acervo->livros == NULL) {
+        printf("Erro ao alocar memoria para os livros.\n");
+        exit(1);
+    }
+
     acervo->qtd = 0;
     acervo->proximo_id = 1;
-    acervo->livros = (Livro*)malloc(capacidade * sizeof(Livro));
 }
 
 void cadastrarLivro(Acervo *acervo) {
@@ -51,9 +57,28 @@ void listarLivros(Livro *l, int qtd) {
         printf("ID: %d\n", l[i].id);
         printf("Valor: %.2f\n", l[i].valor);
     }
+    printf("\n");
 }
 
 // TODO: Implementar a função buscar livro
+void buscarLivro(Acervo *a, int id) {
+    Livro *livros = a->livros;
+    int i = 0;
+
+    while (i < a->qtd) {
+        if (livros[i].id == id) {
+            printf("\nLivro encontrado:\n");
+            printf("Nome: %s", livros[i].titulo);
+            printf("Autor: %s", livros[i].autor);
+            printf("ID: %d\n", livros[i].id);
+            printf("Valor: %.2f\n", livros[i].valor);
+            return;
+        }
+        i++;
+    }
+
+    printf("Livro nao encontrado!\n");
+}
 
 // TODO: Implementar a função editar livro
 
@@ -79,12 +104,18 @@ void removerLivro(Acervo *a, int id) {
 
 int main() {
     int capacidade, i;
+    int id;
     int opc = 1;
 
     printf("Digite a capacidade do acervo: ");
     scanf("%d", &capacidade);
 
     Acervo *a = (Acervo*)malloc(sizeof(Acervo));
+    if (a == NULL) {
+        printf("Erro ao alocar memoria para o acervo.\n");
+        return 1;
+    }
+
     inicializarAcervo(a, capacidade);
 
     while (opc != 0 && a->qtd < capacidade) {
@@ -95,13 +126,17 @@ int main() {
         if (opc == 1) {
             cadastrarLivro(a);
         }
+        printf("\n");
     }
 
     listarLivros(a->livros, a->qtd);
 
+    printf("Digite o ID do livro que deseja buscar: ");
+    scanf("%d", &id);
+    buscarLivro(a, id);
+
     printf("Quantidade de livros cadastrados: %d\n", a->qtd);
 
-    int id;
     printf("Digite o ID do livro que deseja remover: ");
     scanf("%d", &id);
     removerLivro(a, id);
