@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 typedef struct {
     int id;
@@ -13,11 +14,12 @@ typedef struct {
 typedef struct {
     int qtd;
     int proximo_id;
+    int capacidade;
     Livro *livros;
 } Acervo;
 
 void inicializarAcervo(Acervo *acervo, int capacidade);
-int expandirAcervo(Acervo *acervo, int capacidade);
+int expandirAcervo(Livro *livros, int capacidade);
 void cadastrarLivro(Acervo *acervo);
 void listarLivros(Livro *l, int qtd);
 void imprimeDadosLivro(Livro *livro, int pos);
@@ -38,17 +40,17 @@ void inicializarAcervo(Acervo *acervo, int capacidade) {
     acervo->proximo_id = 1;
 }
 
-int expandirAcervo(Acervo *acervo, int capacidade) {
+int expandirAcervo(Livro *livros, int capacidade) {
     capacidade *= 2;
-    Acervo *aux = realloc(acervo, capacidade * sizeof(Acervo));
+    Livro *aux = realloc(livros, capacidade * sizeof(Livro));
 
     if (aux == NULL) {
         printf("Falha em alocar memória para expansão do acervo.\n");
-        free(acervo);
+        free(livros);
         return -1;
     }
 
-    acervo = aux;
+    livros = aux;
 
     printf("Expansão do acervo realizada com sucesso.\n");
     printf("Agora o acervo tem capacidade para %d livros.\n", capacidade);
@@ -59,24 +61,27 @@ int expandirAcervo(Acervo *acervo, int capacidade) {
 void cadastrarLivro(Acervo *acervo) {
     Livro novo_livro;
     novo_livro.id = acervo->proximo_id;
-    acervo->proximo_id++;
 
     printf("Digite o titulo do livro: ");
-    getchar(); // Limpar o buffer do teclado
     fgets(novo_livro.titulo, sizeof(novo_livro.titulo), stdin);
+    novo_livro.titulo[strcspn(novo_livro.titulo, "\n")] = '\0';
+    getchar(); // Limpar o buffer do teclado
 
     printf("Digite o autor do livro: ");
-    getchar(); // Limpar o buffer do teclado
     fgets(novo_livro.autor, sizeof(novo_livro.autor), stdin);
+    novo_livro.autor[strcspn(novo_livro.autor, "\n")] = '\0';
+    getchar(); // Limpar o buffer do teclado
 
     printf("Digite o valor do livro: ");
-    getchar(); // Limpar o buffer do teclado
+    // getchar(); // Limpar o buffer do teclado
     scanf("%f", &novo_livro.valor);
 
     acervo->livros[acervo->qtd] = novo_livro;
-    acervo->qtd++;
 
     printf("Livro %s cadastrado com sucesso!\n", acervo->livros[acervo->qtd].titulo);
+
+    acervo->qtd++;
+    acervo->proximo_id++;
 }
 
 void listarLivros(Livro *l, int qtd) {
@@ -135,13 +140,15 @@ void editarLivro(Acervo *a, int pos) {
     case 1:
         printf("Informe o novo título:\n");
         fgets(l->titulo, sizeof(l->titulo), stdin);
-        getchar();
+        l->titulo[strcspn(l->titulo, "\n")] = '\0';
+        // getchar();
         printf("Título atualizado: %s\n", l->titulo);
         break;
     case 2:
         printf("Informe o novo nome do autor:\n");
         fgets(l->autor, sizeof(l->autor), stdin);
-        getchar();
+        l->autor[strcspn(l->autor, "\n")] = '\0';
+        // getchar();
         printf("Autor atualizado: %s\n", l->autor);
         break;
     case 3:
@@ -183,7 +190,7 @@ void menu(Acervo *a, int capacidade) {
         switch (opc) {
         case 1: {
             if (a->qtd == capacidade) {
-                capacidade = expandirAcervo(a, capacidade);
+                capacidade = expandirAcervo(a->livros, capacidade);
             }
             cadastrarLivro(a);
             printf("\n");
@@ -235,6 +242,7 @@ void menu(Acervo *a, int capacidade) {
                 break;
             }
             printf("Livro encontrado!\n");
+            removerLivro(a, pos);
             printf("\n");
             break;
         }
@@ -253,11 +261,11 @@ int main() {
     int capacidade = 10;
 
     Acervo *a = (Acervo *)malloc(sizeof(Acervo));
-    inicializarAcervo(a, capacidade);
     if (a == NULL) {
         printf("Erro ao alocar memoria para o acervo.\n");
         return 1;
     }
+    inicializarAcervo(a, capacidade);
 
     menu(a, capacidade);
 
