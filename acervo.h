@@ -17,7 +17,7 @@ typedef struct {
 
 void inicializarAcervo(Acervo *acervo);
 int expandirAcervo(Acervo *a);
-void cadastrarLivro(Acervo *acervo);
+int cadastrarLivro(Acervo *acervo);
 void listarLivros(Livro *l, int qtd);
 void imprimeDadosLivro(Livro livro);
 int buscarLivro(Acervo *a, int id);

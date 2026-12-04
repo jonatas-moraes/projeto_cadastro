@@ -1,4 +1,5 @@
 #include "entrada.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,6 +25,12 @@ int lerInteiro(const char *mensagem) {
         return 0;
     }
 
+    // Verifica se o primeiro caractere é um dígito, sinal de menos ou sinal de mais
+    if (isdigit(entrada[0]) == 0 && entrada[0] != '-' && entrada[0] != '+') {
+        printf("Entrada inválida!\n");
+        return -1;
+    }
+
     valor = strtol(entrada, &fim, 10);
 
     if (fim == entrada || (*fim != '\n' && *fim != '\0')) {
@@ -44,6 +51,12 @@ float lerFloat(const char *mensagem) {
 
     if (fgets(entrada, sizeof(entrada), stdin) == NULL) {
         return 0.0f;
+    }
+
+    // Verifica se o primeiro caractere é um dígito, sinal de menos ou sinal de mais
+    if (isdigit(entrada[0]) == 0 && entrada[0] != '-' && entrada[0] != '+') {
+        printf("Entrada inválida!\n");
+        return -1;
     }
 
     valor = strtof(entrada, &fim);

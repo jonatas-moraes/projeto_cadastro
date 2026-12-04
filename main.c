@@ -1,3 +1,22 @@
+/*
+ * Projeto Final - Sistema de Cadastro de Livros
+ * Ana Paula Silva Amorim - 04218364
+ * Clayton China Simões - 04153200
+ * Jônatas T. A. de Moraes - 04214380
+ * Lucas Jatene Tobias - 04217989
+ *
+ *
+ * Modo de executar:
+ * rode make e em seguida ./acervo
+ *
+ * OU
+ * rode make run
+ *
+ * em seguida:
+ * make clean - para remover os arquivos .o e o executável
+ *
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include "acervo.h"
@@ -40,8 +59,12 @@ void menu(Acervo *a) {
                 printf("\n");
             }
 
-            cadastrarLivro(a);
-            printf("Livro cadastrado com sucesso!\n");
+            result = cadastrarLivro(a);
+            if (result) {
+                printf("Falha ao cadastrar o livro.\n");
+            } else {
+                printf("Livro cadastrado com sucesso!\n");
+            }
 
             printf("\n");
             break;

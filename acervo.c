@@ -1,8 +1,7 @@
-#include <stdio.h>
-#include <stdlib.h>
 #include "acervo.h"
 #include "entrada.h"
-
+#include <stdio.h>
+#include <stdlib.h>
 
 // Prepara o acervo e reserva espaço inicial para 10 livros.
 void inicializarAcervo(Acervo *acervo) {
@@ -35,7 +34,7 @@ int expandirAcervo(Acervo *a) {
 }
 
 // Cria um livro, atribui seu ID e adiciona ao final do vetor.
-void cadastrarLivro(Acervo *acervo) {
+int cadastrarLivro(Acervo *acervo) {
     Livro novo_livro;
     novo_livro.id = acervo->proximo_id;
 
@@ -45,12 +44,18 @@ void cadastrarLivro(Acervo *acervo) {
     lerTexto("Digite o autor do livro: ", novo_livro.autor,
              sizeof(novo_livro.autor));
 
-    novo_livro.valor = lerFloat("Digite o valor do livro: ");
+    float result = lerFloat("Digite o valor do livro: ");
+    if (result < 0) {
+        return 1;
+    }
+    novo_livro.valor = result;
 
     acervo->livros[acervo->qtd] = novo_livro;
 
     acervo->qtd++;
     acervo->proximo_id++;
+
+    return 0;
 }
 
 // Percorre o acervo e exibe os dados de cada livro.
