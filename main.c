@@ -106,9 +106,6 @@ int expandirAcervo(Acervo *a) {
     a->livros = aux;
     a->capacidade = cap;
 
-    printf("Expansão do acervo realizada com sucesso.\n");
-    printf("Agora o acervo tem capacidade para %d livros.\n", a->capacidade);
-
     return 0;
 }
 
@@ -125,9 +122,6 @@ void cadastrarLivro(Acervo *acervo) {
     novo_livro.valor = lerFloat("Digite o valor do livro: ");
 
     acervo->livros[acervo->qtd] = novo_livro;
-
-    printf("Livro %s cadastrado com sucesso!\n",
-           acervo->livros[acervo->qtd].titulo);
 
     acervo->qtd++;
     acervo->proximo_id++;
@@ -248,8 +242,12 @@ int carregarAcervoCSV(Acervo *a) {
         }
 
         Livro novo_livro;
-        sscanf(linha, "%d,%99[^,],%79[^,],%f", &novo_livro.id,
-               novo_livro.titulo, novo_livro.autor, &novo_livro.valor);
+        if (sscanf(linha, "%d,%99[^,],%79[^,],%f", &novo_livro.id,
+                   novo_livro.titulo, novo_livro.autor,
+                   &novo_livro.valor) != 4) {
+            printf("Erro ao ler linha: %s\n", linha);
+            continue;
+        }
 
         a->livros[a->qtd] = novo_livro;
         a->qtd++;
@@ -282,10 +280,13 @@ void menu(Acervo *a) {
             int result = 0;
             if (a->qtd == a->capacidade) {
                 result = expandirAcervo(a);
+                printf("Expansão do acervo realizada com sucesso.\n");
+                printf("Agora o acervo tem capacidade para mais %d livros.\n", a->capacidade/2);
                 printf("\n");
             }
             if (!result) {
                 cadastrarLivro(a);
+                printf("Livro cadastrado com sucesso!\n");
             } else {
                 printf("Cadastro não realizado.\n");
                 break;
@@ -338,7 +339,9 @@ void menu(Acervo *a) {
                 break;
             }
             printf("Livro encontrado!\n");
+            imprimeDadosLivro(a->livros[pos]);
             removerLivro(a, pos);
+            printf("Livro removido com sucesso!\n");
             printf("\n");
             break;
         }
