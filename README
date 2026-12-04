@@ -1,0 +1,47 @@
+# Sistema de Cadastro de Livros
+
+Projeto acadêmico desenvolvido em linguagem C como parte de uma atividade da faculdade, com o objetivo de aplicar conceitos fundamentais de programação, estruturas de dados e gerenciamento de memória.
+
+A aplicação consiste em um sistema de terminal para gerenciamento de um acervo de livros.
+
+## Funcionalidades
+
+- Cadastro de livros com geração automática de ID.
+- Listagem de livros cadastrados.
+- Busca por ID.
+- Edição de título, autor e valor.
+- Remoção de livros.
+- Alocação dinâmica de memória, com expansão automática do vetor.
+- Salvamento e carregamento dos dados em arquivo CSV.
+
+## Tecnologias e conceitos
+
+- Linguagem C
+- GCC
+- Make
+- Estruturas (`struct`)
+- Ponteiros e alocação dinâmica de memória (`malloc`, `realloc` e `free`)
+- Manipulação de arquivos CSV
+
+## Compilação e execução
+
+Com o GCC e o Make instalados, execute os comandos na pasta do projeto:
+
+```bash
+# Compilar
+make
+
+# Compilar e executar
+make run
+
+# Remover arquivos gerados
+make clean
+```
+
+## Persistência dos dados
+
+Os dados do acervo são armazenados em `arquivo/acervo.csv`, permitindo recuperar os registros nas próximas execuções do programa.
+
+---
+
+**Projeto desenvolvido para fins acadêmicos.**

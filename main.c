@@ -2,7 +2,7 @@
  * Projeto Final - Sistema de Cadastro de Livros
  * Ana Paula Silva Amorim - 04218364
  * Clayton China Simões - 04153200
- * Jônatas T. A. de Moraes - 04214380
+ * Jônatas Tiago Albuquerque de Moraes - 04214380
  * Lucas Jatene Tobias - 04217989
  *
  *
