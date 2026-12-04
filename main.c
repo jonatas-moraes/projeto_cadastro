@@ -4,8 +4,6 @@
 
 typedef struct {
     int id;
-    // int ano;
-    // int paginas;
     char titulo[100];
     char autor[80];
     float valor;
@@ -54,7 +52,7 @@ int lerInteiro(const char *mensagem) {
 
     valor = strtol(entrada, &fim, 10);
 
-    if (fim == entrada || *fim != '\n' && *fim != '\0') {
+    if (fim == entrada || (*fim != '\n' && *fim != '\0')) {
         printf("Entrada inválida!\n");
         return 0;
     }
@@ -118,9 +116,11 @@ void cadastrarLivro(Acervo *acervo) {
     Livro novo_livro;
     novo_livro.id = acervo->proximo_id;
 
-    lerTexto("Digite o titulo do livro: ", novo_livro.titulo, sizeof(novo_livro.titulo));
+    lerTexto("Digite o titulo do livro: ", novo_livro.titulo,
+             sizeof(novo_livro.titulo));
 
-    lerTexto("Digite o autor do livro: ", novo_livro.autor, sizeof(novo_livro.autor));
+    lerTexto("Digite o autor do livro: ", novo_livro.autor,
+             sizeof(novo_livro.autor));
 
     novo_livro.valor = lerFloat("Digite o valor do livro: ");
 
@@ -209,7 +209,7 @@ void removerLivro(Acervo *a, int pos) {
     a->qtd--;
 }
 
-int salvarAcervoCSV(Acervo *a){
+int salvarAcervoCSV(Acervo *a) {
     FILE *arquivo = fopen("arquivo/acervo.csv", "w");
     if (arquivo == NULL) {
         perror("Falha ao abrir arquivo.");
@@ -220,9 +220,46 @@ int salvarAcervoCSV(Acervo *a){
 
     int i;
     for (i = 0; i < a->qtd; i++) {
-        fprintf(arquivo, "%d,%s,%s,%.2f\n", a->livros[i].id, a->livros[i].titulo, a->livros[i].autor, a->livros[i].valor);
+        fprintf(arquivo, "%d,%s,%s,%.2f\n", a->livros[i].id,
+                a->livros[i].titulo, a->livros[i].autor, a->livros[i].valor);
     }
 
+    fclose(arquivo);
+
+    return 0;
+}
+
+int carregarAcervoCSV(Acervo *a) {
+    FILE *arquivo = fopen("arquivo/acervo.csv", "r");
+    if (arquivo == NULL) {
+        perror("Falha ao abrir arquivo.");
+        return 1;
+    }
+
+    char linha[256];
+    fgets(linha, sizeof(linha), arquivo);
+
+    while (fgets(linha, sizeof(linha), arquivo)) {
+        if (a->qtd >= a->capacidade) {
+            if (expandirAcervo(a)) {
+                fclose(arquivo);
+                return 1;
+            }
+        }
+
+        Livro novo_livro;
+        sscanf(linha, "%d,%99[^,],%79[^,],%f", &novo_livro.id,
+               novo_livro.titulo, novo_livro.autor, &novo_livro.valor);
+
+        a->livros[a->qtd] = novo_livro;
+        a->qtd++;
+
+        if (novo_livro.id >= a->proximo_id) {
+            a->proximo_id = novo_livro.id + 1;
+        }
+    }
+
+    fclose(arquivo);
     return 0;
 }
 
@@ -328,6 +365,9 @@ int main() {
     }
 
     inicializarAcervo(a);
+    if (carregarAcervoCSV(a)) {
+        printf("Falha ao carregar o acervo do arquivo CSV.\n");
+    }
 
     menu(a);
 
